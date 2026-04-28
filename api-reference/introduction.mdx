@@ -1,0 +1,88 @@
+---
+title: "Property Management System REST API overview"
+description: "The Property Management System REST API provides programmatic access to properties, tenants, leases, payments, and maintenance using standard REST conventions."
+sidebarTitle: "Introduction"
+---
+
+The Property Management System API gives you programmatic access to your entire portfolio. You can use it to sync data with your own systems, automate workflows, build custom dashboards, or integrate with third-party tools. All API access uses HTTPS and returns JSON.
+
+## Base URL
+
+All API requests are made to:
+
+```
+https://api.propertymanagementsystem.com/v1
+```
+
+## Request format
+
+- All requests must use HTTPS
+- Request bodies should be sent as JSON with the `Content-Type: application/json` header
+- Authentication is via Bearer token in the `Authorization` header
+
+## Response format
+
+All responses return JSON with the following structure:
+
+```json
+{
+  "data": { ... },
+  "meta": {
+    "page": 1,
+    "per_page": 20,
+    "total": 150,
+    "total_pages": 8
+  }
+}
+```
+
+Error responses use the `error` field:
+
+```json
+{
+  "error": {
+    "code": "not_found",
+    "message": "The requested resource was not found."
+  }
+}
+```
+
+## Pagination
+
+List endpoints support pagination via query parameters:
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `page` | integer | 1 | Page number to retrieve |
+| `per_page` | integer | 20 | Number of results per page (max 100) |
+
+## Rate limiting
+
+The API enforces a rate limit of **1,000 requests per hour** per API key. Rate limit status is returned in response headers:
+
+| Header | Description |
+|--------|-------------|
+| `X-RateLimit-Limit` | Total requests allowed per hour |
+| `X-RateLimit-Remaining` | Requests remaining in the current window |
+| `X-RateLimit-Reset` | Unix timestamp when the limit resets |
+
+If you exceed the rate limit, you receive a `429 Too Many Requests` response.
+
+## HTTP status codes
+
+| Code | Meaning |
+|------|---------|
+| `200` | Request succeeded |
+| `201` | Resource created successfully |
+| `204` | Request succeeded with no response body |
+| `400` | Bad request — check your request parameters |
+| `401` | Unauthorized — invalid or missing API key |
+| `403` | Forbidden — you don't have permission |
+| `404` | Not found — resource doesn't exist |
+| `422` | Unprocessable — validation error |
+| `429` | Rate limit exceeded |
+| `500` | Server error — contact support |
+
+## Get your API key
+
+Generate an API key from **Settings → Integrations → API**. See [Authentication](/api-reference/authentication) for how to use it.

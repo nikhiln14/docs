@@ -1,0 +1,132 @@
+---
+title: "REST API endpoints for maintenance requests"
+description: "List, create, update, and retrieve maintenance requests programmatically, including priority, status, unit assignment, and vendor details."
+sidebarTitle: "Maintenance"
+---
+
+The Maintenance endpoints let you manage repair and service requests across your portfolio. You can create requests, update their status, assign vendors, and retrieve open or historical requests.
+
+## List maintenance requests
+
+`GET /maintenance/requests`
+
+Returns a paginated list of maintenance requests.
+
+**Query parameters:**
+
+<ParamField query="status" type="string">
+  Filter by status: `open`, `in_progress`, `resolved`, `closed`
+</ParamField>
+<ParamField query="priority" type="string">
+  Filter by priority: `urgent`, `normal`, `low`
+</ParamField>
+<ParamField query="property_id" type="string">
+  Filter by property ID
+</ParamField>
+<ParamField query="unit_id" type="string">
+  Filter by unit ID
+</ParamField>
+
+```bash
+curl "https://api.propertymanagementsystem.com/v1/maintenance/requests?status=open&priority=urgent" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+**Response:**
+```json
+{
+  "data": [
+    {
+      "id": "maint_14X7Y9Z1A2",
+      "unit_id": "unit_05K2L4M6N7",
+      "property_id": "prop_01H8X9Y2Z3",
+      "tenant_id": "ten_02J9A1B3C4",
+      "title": "Kitchen faucet leaking",
+      "description": "The hot water faucet in the kitchen has been dripping constantly for two days.",
+      "category": "plumbing",
+      "priority": "normal",
+      "status": "open",
+      "vendor_id": null,
+      "submitted_by": "tenant",
+      "created_at": "2024-05-10T14:32:00Z",
+      "updated_at": "2024-05-10T14:32:00Z"
+    }
+  ],
+  "meta": { "page": 1, "per_page": 20, "total": 7, "total_pages": 1 }
+}
+```
+
+## Create a maintenance request
+
+`POST /maintenance/requests`
+
+Creates a new maintenance request.
+
+<ParamField body="unit_id" type="string" required>
+  ID of the unit with the issue
+</ParamField>
+<ParamField body="title" type="string" required>
+  Brief title describing the issue
+</ParamField>
+<ParamField body="description" type="string" required>
+  Full description of the problem
+</ParamField>
+<ParamField body="category" type="string" required>
+  Category: `plumbing`, `electrical`, `hvac`, `appliance`, `structural`, `pest`, `cleaning`, `other`
+</ParamField>
+<ParamField body="priority" type="string">
+  `urgent`, `normal`, or `low` (default: `normal`)
+</ParamField>
+<ParamField body="vendor_id" type="string">
+  ID of the vendor to assign immediately
+</ParamField>
+
+```bash
+curl -X POST https://api.propertymanagementsystem.com/v1/maintenance/requests \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "unit_id": "unit_05K2L4M6N7",
+    "title": "No hot water",
+    "description": "Tenant reports no hot water since this morning.",
+    "category": "plumbing",
+    "priority": "urgent"
+  }'
+```
+
+Returns the created request with status `201 Created`.
+
+## Get a maintenance request
+
+`GET /maintenance/requests/{id}`
+
+Returns a single maintenance request by ID, including any vendor assignment and status history.
+
+## Update a maintenance request
+
+`PUT /maintenance/requests/{id}`
+
+Updates the status, vendor assignment, or internal notes on a request.
+
+<ParamField body="status" type="string">
+  New status: `open`, `in_progress`, `resolved`, or `closed`
+</ParamField>
+<ParamField body="vendor_id" type="string">
+  Assign or reassign a vendor by ID
+</ParamField>
+<ParamField body="internal_notes" type="string">
+  Internal notes (not visible to tenant)
+</ParamField>
+
+```bash
+curl -X PUT https://api.propertymanagementsystem.com/v1/maintenance/requests/maint_14X7Y9Z1A2 \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "status": "in_progress",
+    "vendor_id": "vend_17B8C0D2E3",
+    "internal_notes": "Vendor scheduled for Thursday 10am"
+  }'
+```
+
+Returns the updated request with status `200 OK`.

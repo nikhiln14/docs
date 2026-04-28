@@ -1,0 +1,83 @@
+---
+title: "Authenticate with the Property Management System API"
+description: "Generate an API key from Settings, pass it as a Bearer token in every request's Authorization header, and handle 401 Unauthorized errors correctly."
+sidebarTitle: "Authentication"
+---
+
+Every request to the Property Management System API must include a valid API key. API keys authenticate your requests and tie them to your account. Keep your API key secret — treat it like a password.
+
+## Generate an API key
+
+<Steps>
+  <Step title="Open API settings">
+    Log in to Property Management System and go to **Settings → Integrations → API**.
+  </Step>
+  <Step title="Create a new key">
+    Click **Generate API Key** and enter a descriptive name for the key (e.g., "Zapier", "Custom dashboard"). Using a descriptive name makes it easy to identify and revoke specific keys later.
+  </Step>
+  <Step title="Copy the key">
+    Copy the key immediately after it is generated — it is only shown once. Store it securely in a password manager or secrets vault.
+  </Step>
+</Steps>
+
+<Warning>
+  If you lose your API key, you cannot retrieve it. You must generate a new one and revoke the old key.
+</Warning>
+
+## Pass the API key
+
+Include your API key in the `Authorization` header of every request:
+
+```
+Authorization: Bearer YOUR_API_KEY
+```
+
+<CodeGroup>
+```bash cURL
+curl https://api.propertymanagementsystem.com/v1/properties \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json"
+```
+
+```javascript Node.js
+const response = await fetch('https://api.propertymanagementsystem.com/v1/properties', {
+  headers: {
+    'Authorization': 'Bearer YOUR_API_KEY',
+    'Content-Type': 'application/json'
+  }
+});
+const data = await response.json();
+```
+
+```python Python
+import requests
+
+response = requests.get(
+    'https://api.propertymanagementsystem.com/v1/properties',
+    headers={
+        'Authorization': 'Bearer YOUR_API_KEY',
+        'Content-Type': 'application/json'
+    }
+)
+data = response.json()
+```
+</CodeGroup>
+
+## Authentication errors
+
+| Error | Meaning | Fix |
+|-------|---------|-----|
+| `401 Unauthorized` | API key is missing or invalid | Check that the header is formatted as `Bearer YOUR_API_KEY` |
+| `403 Forbidden` | API key is valid but lacks permission | Verify the key belongs to an account with access to the resource |
+
+## Manage API keys
+
+You can have multiple API keys for different integrations. To manage them:
+
+1. Go to **Settings → Integrations → API**.
+2. View all active keys with their names and creation dates.
+3. Click **Revoke** next to any key to immediately invalidate it.
+
+<Tip>
+  Use a separate API key per integration so you can revoke one without disrupting others.
+</Tip>

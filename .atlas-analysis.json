@@ -1,0 +1,113 @@
+{
+  "projectType": "saas",
+  "projectName": "Property Management System",
+  "projectDescription": "A comprehensive property management platform that helps landlords and property managers track properties, tenants, leases, and maintenance requests in one place.",
+  "theme": "almond",
+  "primaryColor": "#f7e158",
+  "lightColor": "#7c6c32",
+  "darkColor": "#12110e",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "key-concepts"
+            ]
+          },
+          {
+            "group": "Properties",
+            "pages": [
+              "properties/overview",
+              "properties/adding-properties",
+              "properties/units"
+            ]
+          },
+          {
+            "group": "Tenants & Leases",
+            "pages": [
+              "tenants/managing-tenants",
+              "tenants/lease-agreements",
+              "tenants/tenant-portal"
+            ]
+          },
+          {
+            "group": "Payments",
+            "pages": [
+              "payments/rent-collection",
+              "payments/invoices",
+              "payments/financial-reports"
+            ]
+          },
+          {
+            "group": "Maintenance",
+            "pages": [
+              "maintenance/requests",
+              "maintenance/vendors",
+              "maintenance/inspections"
+            ]
+          },
+          {
+            "group": "Account & Settings",
+            "pages": [
+              "settings/account",
+              "settings/notifications",
+              "settings/integrations"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/introduction",
+              "api-reference/authentication"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "pages": [
+              "api-reference/properties",
+              "api-reference/tenants",
+              "api-reference/leases",
+              "api-reference/payments",
+              "api-reference/maintenance"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Property and unit management",
+    "Tenant screening and onboarding",
+    "Lease creation and management",
+    "Online rent collection and payment tracking",
+    "Maintenance request tracking",
+    "Vendor management",
+    "Financial reporting and analytics",
+    "Tenant portal for self-service",
+    "Automated notifications and reminders",
+    "Document storage and e-signatures"
+  ],
+  "publicApiSurface": [
+    "GET /properties",
+    "POST /properties",
+    "GET /properties/{id}/units",
+    "GET /tenants",
+    "POST /tenants",
+    "GET /leases",
+    "POST /leases",
+    "GET /payments",
+    "POST /payments",
+    "GET /maintenance/requests",
+    "POST /maintenance/requests"
+  ]
+}

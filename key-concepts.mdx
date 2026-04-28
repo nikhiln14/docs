@@ -1,0 +1,89 @@
+---
+title: "Key concepts in Property Management System"
+description: "Understand the core objects — properties, units, tenants, leases, and payments — and how they relate to each other in the platform."
+sidebarTitle: "Key Concepts"
+---
+
+Property Management System is built around a small set of core concepts that everything else depends on. Understanding how these pieces fit together will help you navigate the platform and use it effectively.
+
+## Core objects
+
+### Property
+
+A **property** is the top-level real estate asset you manage — a building, a house, a commercial space, or a complex. Every unit, tenant, and financial record belongs to a property.
+
+Properties have:
+- An address and property type (residential or commercial)
+- One or more units
+- An overall occupancy status
+
+### Unit
+
+A **unit** is a rentable space within a property. A single-family home might have just one unit; an apartment building might have dozens.
+
+Units have:
+- A unit identifier (e.g., "Apt 2B", "Suite 100")
+- Bedrooms, bathrooms, and square footage
+- A monthly rent amount
+- An occupancy status: **vacant**, **occupied**, or **notice given**
+
+### Tenant
+
+A **tenant** is a person (or business) who rents a unit. Tenants have a profile with contact details and are linked to a unit via a **lease**.
+
+### Lease
+
+A **lease** is the formal agreement between you (the landlord) and a tenant for a specific unit. Leases define:
+- Start and end dates (or month-to-month)
+- Monthly rent amount
+- Security deposit amount
+- Any custom terms you add
+
+When a lease is active, the system automatically generates payment records on the due date and sends reminders to the tenant.
+
+### Payment
+
+A **payment** record tracks rent due, received, or overdue for a lease. Payments can be:
+- **Online** — tenant pays through the Tenant Portal via ACH or card
+- **Manual** — you record a cash or check payment
+
+### Maintenance Request
+
+A **maintenance request** is a repair or service ticket submitted by a tenant or created by you. Requests are linked to a specific unit and can be assigned to a **vendor**.
+
+### Vendor
+
+A **vendor** is a contractor or service provider you use for maintenance work (plumbers, electricians, cleaners, etc.). You manage your vendor list under **Maintenance → Vendors**.
+
+## Object relationships
+
+```
+Property
+  └── Unit(s)
+        └── Lease(s)
+              ├── Tenant
+              └── Payment(s)
+        └── Maintenance Request(s)
+              └── Vendor (optional)
+```
+
+<Note>
+  A unit can only have one **active** lease at a time, but you can see historical leases for any unit in the lease history tab.
+</Note>
+
+## Terminology reference
+
+<AccordionGroup>
+  <Accordion title="What is occupancy status?">
+    Each unit has one of three statuses: **Vacant** (no active lease), **Occupied** (active lease in effect), or **Notice Given** (tenant has indicated they are moving out at lease end). You can update this manually or it updates automatically when a lease starts or ends.
+  </Accordion>
+  <Accordion title="What is the Tenant Portal?">
+    The Tenant Portal is a self-service web app your tenants access to pay rent, view their lease, and submit maintenance requests. Tenants receive an email invitation when you add them to a unit.
+  </Accordion>
+  <Accordion title="What is a lease renewal?">
+    When an existing lease approaches its end date, you can create a renewal from the lease detail page. Renewals carry forward the tenant and unit assignment and let you update the rent amount and dates.
+  </Accordion>
+  <Accordion title="Can one tenant rent multiple units?">
+    Yes. You can create separate leases linking the same tenant to different units. Each lease is managed independently.
+  </Accordion>
+</AccordionGroup>

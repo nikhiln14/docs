@@ -1,0 +1,120 @@
+---
+title: "REST API endpoints for tenant management"
+description: "Create, retrieve, and update tenant profiles using the Property Management System API, including contact information and lease associations."
+sidebarTitle: "Tenants"
+---
+
+The Tenants endpoints let you manage tenant profiles in your account. Tenants are linked to units via leases — creating a tenant does not automatically assign them to a unit.
+
+## List tenants
+
+`GET /tenants`
+
+Returns a paginated list of all tenants.
+
+**Query parameters:**
+
+<ParamField query="page" type="integer">
+  Page number (default: 1)
+</ParamField>
+<ParamField query="per_page" type="integer">
+  Results per page, max 100 (default: 20)
+</ParamField>
+<ParamField query="status" type="string">
+  Filter by tenant status: `active`, `past`, or `applicant`
+</ParamField>
+
+```bash
+curl https://api.propertymanagementsystem.com/v1/tenants \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+**Response:**
+```json
+{
+  "data": [
+    {
+      "id": "ten_02J9A1B3C4",
+      "first_name": "Jane",
+      "last_name": "Smith",
+      "email": "jane.smith@example.com",
+      "phone": "+15125551234",
+      "status": "active",
+      "current_unit_id": "unit_05K2L4M6N7",
+      "current_lease_id": "lease_08P3Q5R7S9",
+      "created_at": "2024-03-01T10:00:00Z"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 20,
+    "total": 5,
+    "total_pages": 1
+  }
+}
+```
+
+## Create a tenant
+
+`POST /tenants`
+
+Creates a new tenant profile.
+
+<ParamField body="first_name" type="string" required>
+  Tenant's first name
+</ParamField>
+<ParamField body="last_name" type="string" required>
+  Tenant's last name
+</ParamField>
+<ParamField body="email" type="string" required>
+  Email address used for Tenant Portal login and notifications
+</ParamField>
+<ParamField body="phone" type="string">
+  Phone number in E.164 format (e.g., +15125551234)
+</ParamField>
+<ParamField body="send_invite" type="boolean">
+  If `true`, sends a Tenant Portal invitation email immediately (default: `false`)
+</ParamField>
+
+```bash
+curl -X POST https://api.propertymanagementsystem.com/v1/tenants \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "first_name": "John",
+    "last_name": "Doe",
+    "email": "john.doe@example.com",
+    "phone": "+15125559876",
+    "send_invite": true
+  }'
+```
+
+Returns the created tenant object with status `201 Created`.
+
+## Get a tenant
+
+`GET /tenants/{id}`
+
+Returns a single tenant by ID, including their current lease and unit.
+
+```bash
+curl https://api.propertymanagementsystem.com/v1/tenants/ten_02J9A1B3C4 \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+## Update a tenant
+
+`PUT /tenants/{id}`
+
+Updates tenant contact information. Pass only the fields you want to change.
+
+```bash
+curl -X PUT https://api.propertymanagementsystem.com/v1/tenants/ten_02J9A1B3C4 \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"phone": "+15125550000"}'
+```
+
+<Note>
+  Updating `email` changes the tenant's Tenant Portal login email. The tenant receives a notification at their new address.
+</Note>

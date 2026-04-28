@@ -1,0 +1,185 @@
+---
+title: "REST API endpoints for properties and units"
+description: "List, create, update, and delete properties and units using the Property Management System API. Includes request parameters, response fields, and example calls."
+sidebarTitle: "Properties"
+---
+
+The Properties endpoints let you manage your property portfolio and individual units programmatically. All endpoints require authentication with a Bearer API key.
+
+## List properties
+
+`GET /properties`
+
+Returns a paginated list of all properties in your account.
+
+**Query parameters:**
+
+<ParamField query="page" type="integer">
+  Page number (default: 1)
+</ParamField>
+<ParamField query="per_page" type="integer">
+  Results per page, maximum 100 (default: 20)
+</ParamField>
+<ParamField query="type" type="string">
+  Filter by property type: `residential` or `commercial`
+</ParamField>
+
+```bash
+curl https://api.propertymanagementsystem.com/v1/properties \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+**Response:**
+```json
+{
+  "data": [
+    {
+      "id": "prop_01H8X9Y2Z3",
+      "name": "Elm Street House",
+      "address": {
+        "street": "123 Elm Street",
+        "city": "Austin",
+        "state": "TX",
+        "zip": "78701"
+      },
+      "type": "residential",
+      "unit_count": 4,
+      "occupied_units": 3,
+      "monthly_income": 6500.00,
+      "created_at": "2024-01-15T08:00:00Z"
+    }
+  ],
+  "meta": {
+    "page": 1,
+    "per_page": 20,
+    "total": 1,
+    "total_pages": 1
+  }
+}
+```
+
+## Create a property
+
+`POST /properties`
+
+Creates a new property.
+
+**Request body:**
+
+<ParamField body="name" type="string" required>
+  Internal label for the property
+</ParamField>
+<ParamField body="address" type="object" required>
+  Property address object containing `street`, `city`, `state`, `zip`
+</ParamField>
+<ParamField body="type" type="string" required>
+  `residential` or `commercial`
+</ParamField>
+<ParamField body="year_built" type="integer">
+  Year the building was constructed
+</ParamField>
+<ParamField body="purchase_price" type="number">
+  Purchase price for ROI tracking
+</ParamField>
+
+```bash
+curl -X POST https://api.propertymanagementsystem.com/v1/properties \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Oak Avenue Duplex",
+    "address": {
+      "street": "456 Oak Avenue",
+      "city": "Austin",
+      "state": "TX",
+      "zip": "78702"
+    },
+    "type": "residential"
+  }'
+```
+
+Returns the created property object with status `201 Created`.
+
+## Get a property
+
+`GET /properties/{id}`
+
+Returns a single property by ID.
+
+```bash
+curl https://api.propertymanagementsystem.com/v1/properties/prop_01H8X9Y2Z3 \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+## Update a property
+
+`PUT /properties/{id}`
+
+Updates a property. Pass only the fields you want to change.
+
+```bash
+curl -X PUT https://api.propertymanagementsystem.com/v1/properties/prop_01H8X9Y2Z3 \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Elm Street Triplex"}'
+```
+
+## Delete a property
+
+`DELETE /properties/{id}`
+
+Deletes a property. Only allowed if there are no active leases.
+
+Returns `204 No Content` on success.
+
+## List units for a property
+
+`GET /properties/{id}/units`
+
+Returns all units belonging to a property.
+
+```bash
+curl https://api.propertymanagementsystem.com/v1/properties/prop_01H8X9Y2Z3/units \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+## Create a unit
+
+`POST /properties/{id}/units`
+
+Adds a new unit to a property.
+
+<ParamField body="name" type="string" required>
+  Unit identifier (e.g., "Apt 1A")
+</ParamField>
+<ParamField body="monthly_rent" type="number" required>
+  Monthly rent amount in USD
+</ParamField>
+<ParamField body="security_deposit" type="number">
+  Default security deposit amount
+</ParamField>
+<ParamField body="bedrooms" type="integer">
+  Number of bedrooms
+</ParamField>
+<ParamField body="bathrooms" type="number">
+  Number of bathrooms (supports 0.5 increments)
+</ParamField>
+<ParamField body="square_feet" type="integer">
+  Unit area in square feet
+</ParamField>
+
+```bash
+curl -X POST https://api.propertymanagementsystem.com/v1/properties/prop_01H8X9Y2Z3/units \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Apt 2A",
+    "monthly_rent": 1650.00,
+    "security_deposit": 1650.00,
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "square_feet": 850
+  }'
+```
+
+Returns the created unit object with status `201 Created`.

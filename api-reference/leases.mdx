@@ -1,0 +1,131 @@
+---
+title: "REST API endpoints for lease management"
+description: "Create and manage lease agreements via the API, including setting rent terms, deposit amounts, lease type, and retrieving active and historical leases."
+sidebarTitle: "Leases"
+---
+
+The Leases endpoints let you create lease agreements that link tenants to units, set rent and deposit terms, and track lease status. Leases are the central object that drives payment generation and tenant portal access.
+
+## List leases
+
+`GET /leases`
+
+Returns a paginated list of leases.
+
+**Query parameters:**
+
+<ParamField query="status" type="string">
+  Filter by status: `draft`, `pending_signature`, `active`, `expiring_soon`, `expired`, `terminated`
+</ParamField>
+<ParamField query="property_id" type="string">
+  Filter by property ID
+</ParamField>
+<ParamField query="tenant_id" type="string">
+  Filter by tenant ID
+</ParamField>
+
+```bash
+curl "https://api.propertymanagementsystem.com/v1/leases?status=active" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+**Response:**
+```json
+{
+  "data": [
+    {
+      "id": "lease_08P3Q5R7S9",
+      "tenant_id": "ten_02J9A1B3C4",
+      "unit_id": "unit_05K2L4M6N7",
+      "property_id": "prop_01H8X9Y2Z3",
+      "type": "fixed",
+      "status": "active",
+      "start_date": "2024-02-01",
+      "end_date": "2025-01-31",
+      "monthly_rent": 1800.00,
+      "security_deposit": 1800.00,
+      "rent_due_day": 1,
+      "grace_period_days": 5,
+      "late_fee_amount": 75.00,
+      "created_at": "2024-01-20T09:00:00Z"
+    }
+  ],
+  "meta": { "page": 1, "per_page": 20, "total": 3, "total_pages": 1 }
+}
+```
+
+## Create a lease
+
+`POST /leases`
+
+Creates a new lease agreement.
+
+<ParamField body="tenant_id" type="string" required>
+  ID of the tenant
+</ParamField>
+<ParamField body="unit_id" type="string" required>
+  ID of the unit being leased
+</ParamField>
+<ParamField body="type" type="string" required>
+  `fixed` or `month_to_month`
+</ParamField>
+<ParamField body="start_date" type="string" required>
+  Lease start date in `YYYY-MM-DD` format
+</ParamField>
+<ParamField body="end_date" type="string">
+  Lease end date (required for fixed-term leases)
+</ParamField>
+<ParamField body="monthly_rent" type="number" required>
+  Monthly rent amount in USD
+</ParamField>
+<ParamField body="security_deposit" type="number">
+  Security deposit amount in USD
+</ParamField>
+<ParamField body="rent_due_day" type="integer">
+  Day of month rent is due (1–28, default: 1)
+</ParamField>
+<ParamField body="grace_period_days" type="integer">
+  Days after due date before late fee applies (default: 5)
+</ParamField>
+<ParamField body="late_fee_amount" type="number">
+  Flat late fee amount in USD
+</ParamField>
+
+```bash
+curl -X POST https://api.propertymanagementsystem.com/v1/leases \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tenant_id": "ten_02J9A1B3C4",
+    "unit_id": "unit_05K2L4M6N7",
+    "type": "fixed",
+    "start_date": "2024-06-01",
+    "end_date": "2025-05-31",
+    "monthly_rent": 1950.00,
+    "security_deposit": 1950.00,
+    "rent_due_day": 1,
+    "grace_period_days": 5,
+    "late_fee_amount": 75.00
+  }'
+```
+
+Returns the created lease with status `201 Created`. The lease starts in `draft` status; send it for signature via the dashboard.
+
+## Get a lease
+
+`GET /leases/{id}`
+
+Returns a single lease by ID.
+
+## Update a lease
+
+`PUT /leases/{id}`
+
+Updates lease terms. Only `draft` and `active` leases can be updated. For active leases, changes to `monthly_rent` apply from the next billing cycle.
+
+```bash
+curl -X PUT https://api.propertymanagementsystem.com/v1/leases/lease_08P3Q5R7S9 \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"monthly_rent": 2000.00}'
+```

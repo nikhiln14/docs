@@ -1,0 +1,107 @@
+---
+title: "REST API endpoints for payments and rent records"
+description: "Retrieve rent payment records, record manual payments, and track payment status across your portfolio using the Property Management System API."
+sidebarTitle: "Payments"
+---
+
+The Payments endpoints let you retrieve rent payment records and log manual payments (cash, check) against open charges. Payment records are automatically created by the system on each rent due date based on active leases.
+
+## List payments
+
+`GET /payments`
+
+Returns a paginated list of payment records.
+
+**Query parameters:**
+
+<ParamField query="status" type="string">
+  Filter by status: `upcoming`, `due`, `overdue`, `late`, `paid`, `partial`, `waived`
+</ParamField>
+<ParamField query="lease_id" type="string">
+  Filter by lease ID
+</ParamField>
+<ParamField query="tenant_id" type="string">
+  Filter by tenant ID
+</ParamField>
+<ParamField query="property_id" type="string">
+  Filter by property ID
+</ParamField>
+<ParamField query="from_date" type="string">
+  Start of date range (YYYY-MM-DD)
+</ParamField>
+<ParamField query="to_date" type="string">
+  End of date range (YYYY-MM-DD)
+</ParamField>
+
+```bash
+curl "https://api.propertymanagementsystem.com/v1/payments?status=overdue" \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+**Response:**
+```json
+{
+  "data": [
+    {
+      "id": "pay_11T4U6V8W0",
+      "lease_id": "lease_08P3Q5R7S9",
+      "tenant_id": "ten_02J9A1B3C4",
+      "amount_due": 1800.00,
+      "amount_paid": 0,
+      "due_date": "2024-05-01",
+      "paid_at": null,
+      "status": "overdue",
+      "payment_method": null,
+      "late_fee_applied": false,
+      "created_at": "2024-05-01T00:00:00Z"
+    }
+  ],
+  "meta": { "page": 1, "per_page": 20, "total": 2, "total_pages": 1 }
+}
+```
+
+## Get a payment
+
+`GET /payments/{id}`
+
+Returns a single payment record by ID.
+
+## Record a manual payment
+
+`POST /payments`
+
+Records a manual payment (cash, check, etc.) against an existing charge. This does not charge the tenant — it marks an existing payment record as paid.
+
+<ParamField body="payment_id" type="string" required>
+  ID of the existing payment record to mark as paid
+</ParamField>
+<ParamField body="amount" type="number" required>
+  Amount paid (can be less than `amount_due` for partial payments)
+</ParamField>
+<ParamField body="payment_method" type="string" required>
+  `cash`, `check`, or `money_order`
+</ParamField>
+<ParamField body="paid_at" type="string" required>
+  Date payment was received, in `YYYY-MM-DD` format
+</ParamField>
+<ParamField body="notes" type="string">
+  Optional internal note about this payment
+</ParamField>
+
+```bash
+curl -X POST https://api.propertymanagementsystem.com/v1/payments \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "payment_id": "pay_11T4U6V8W0",
+    "amount": 1800.00,
+    "payment_method": "check",
+    "paid_at": "2024-05-03"
+  }'
+```
+
+Returns the updated payment record with status `200 OK`.
+
+<Note>
+  Online payments processed through the Tenant Portal are created automatically and do not require a POST to this endpoint.
+</Note>
